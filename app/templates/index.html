@@ -1,0 +1,196 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Banco Digital — Cofre</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/static/style.css">
+</head>
+<body>
+
+<div class="app">
+
+  <!-- Sidebar -->
+  <aside class="sidebar">
+    <div class="brand">
+      <div class="brand-mark">
+        <svg viewBox="0 0 40 40" width="28" height="28">
+          <circle cx="20" cy="20" r="18" fill="none" stroke="var(--gold)" stroke-width="1.5"/>
+          <circle cx="20" cy="20" r="12" fill="none" stroke="var(--crimson)" stroke-width="1.5"/>
+          <circle cx="20" cy="20" r="3" fill="var(--gold)"/>
+        </svg>
+      </div>
+      <div class="brand-text">
+        <span class="brand-name">Cofre</span>
+        <span class="brand-sub">Banco Digital</span>
+      </div>
+    </div>
+
+    <nav class="nav">
+      <button class="nav-item active" data-view="contas">
+        <span class="nav-eyebrow">01</span> Contas
+      </button>
+      <button class="nav-item" data-view="clientes">
+        <span class="nav-eyebrow">02</span> Clientes
+      </button>
+      <button class="nav-item" data-view="nova-conta">
+        <span class="nav-eyebrow">03</span> Abrir conta
+      </button>
+    </nav>
+
+    <div class="sidebar-footer">
+      <p>Sistema bancário digital<br>construído em Python · FastAPI · SQLite</p>
+    </div>
+  </aside>
+
+  <!-- Main -->
+  <main class="main">
+
+    <!-- View: lista de contas -->
+    <section class="view active" id="view-contas">
+      <header class="view-header">
+        <div>
+          <h1>Contas abertas</h1>
+          <p class="muted">Selecione uma conta para operar o cofre.</p>
+        </div>
+      </header>
+      <div class="conta-grid" id="conta-grid">
+        <div class="empty-state">
+          <p>Nenhuma conta ainda.</p>
+          <button class="btn btn-ghost" data-goto="nova-conta">Abrir a primeira conta</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- View: clientes -->
+    <section class="view" id="view-clientes">
+      <header class="view-header">
+        <div>
+          <h1>Clientes</h1>
+          <p class="muted">Cadastre quem vai movimentar o cofre.</p>
+        </div>
+      </header>
+
+      <form class="panel form" id="form-cliente">
+        <div class="field">
+          <label for="cliente-nome">Nome completo</label>
+          <input id="cliente-nome" name="nome" type="text" required placeholder="Ex: Maria Oliveira">
+        </div>
+        <div class="field">
+          <label for="cliente-cpf">CPF</label>
+          <input id="cliente-cpf" name="cpf" type="text" required placeholder="000.000.000-00">
+        </div>
+        <button type="submit" class="btn btn-primary">Cadastrar cliente</button>
+      </form>
+
+      <div class="list" id="lista-clientes"></div>
+    </section>
+
+    <!-- View: nova conta -->
+    <section class="view" id="view-nova-conta">
+      <header class="view-header">
+        <div>
+          <h1>Abrir conta</h1>
+          <p class="muted">Vincule uma conta corrente ou poupança a um cliente já cadastrado.</p>
+        </div>
+      </header>
+
+      <form class="panel form" id="form-conta">
+        <div class="field">
+          <label for="conta-cpf">CPF do cliente</label>
+          <input id="conta-cpf" name="cpf_cliente" type="text" required placeholder="000.000.000-00">
+        </div>
+        <div class="field">
+          <label>Tipo de conta</label>
+          <div class="tipo-toggle">
+            <label class="tipo-option">
+              <input type="radio" name="tipo" value="corrente" checked>
+              <span>
+                <strong>Corrente</strong>
+                <small>Com cheque especial de R$500</small>
+              </span>
+            </label>
+            <label class="tipo-option">
+              <input type="radio" name="tipo" value="poupanca">
+              <span>
+                <strong>Poupança</strong>
+                <small>Rende 0,5% ao aplicar</small>
+              </span>
+            </label>
+          </div>
+        </div>
+        <button type="submit" class="btn btn-primary">Abrir conta</button>
+      </form>
+    </section>
+
+    <!-- View: cofre da conta (detalhe) -->
+    <section class="view" id="view-cofre">
+      <header class="view-header">
+        <button class="back-btn" id="btn-voltar">&larr; Contas</button>
+        <button class="btn btn-danger-outline" id="btn-excluir-conta">Excluir conta</button>
+      </header>
+
+      <div class="cofre-layout">
+
+        <!-- Dial / assinatura visual -->
+        <div class="panel cofre-dial-panel">
+          <div class="cofre-dial" id="cofre-dial">
+            <svg viewBox="0 0 240 240" class="dial-svg">
+              <circle cx="120" cy="120" r="104" class="dial-track"/>
+              <circle cx="120" cy="120" r="104" class="dial-fill" id="dial-fill"/>
+            </svg>
+            <div class="dial-center">
+              <span class="dial-label" id="dial-tipo">CONTA CORRENTE</span>
+              <div class="dial-value" id="dial-valor">
+                <span class="dial-currency">R$</span><span id="dial-digits">0,00</span>
+              </div>
+              <span class="dial-sub" id="dial-sub">Nº ——— · ———</span>
+            </div>
+          </div>
+          <p class="dial-caption" id="dial-caption"></p>
+        </div>
+
+        <!-- Operações -->
+        <div class="cofre-ops">
+          <div class="panel">
+            <h3>Movimentar</h3>
+            <div class="ops-tabs">
+              <button class="op-tab active" data-op="depositar">Depositar</button>
+              <button class="op-tab" data-op="sacar">Sacar</button>
+              <button class="op-tab" data-op="transferir">Transferir</button>
+            </div>
+
+            <form class="form op-form" id="form-operacao">
+              <div class="field">
+                <label id="label-valor" for="op-valor">Valor</label>
+                <input id="op-valor" name="valor" type="number" step="0.01" min="0.01" required placeholder="0,00">
+              </div>
+              <div class="field" id="field-destino" hidden>
+                <label for="op-destino">Conta destino (número)</label>
+                <input id="op-destino" name="numero_destino" type="number" placeholder="Ex: 2">
+              </div>
+              <button type="submit" class="btn btn-primary" id="btn-operacao">Confirmar depósito</button>
+            </form>
+          </div>
+
+          <div class="panel">
+            <h3>Extrato</h3>
+            <div class="extrato" id="extrato-lista">
+              <p class="muted small">Nenhuma movimentação ainda.</p>
+            </div>
+          </div>
+        </div>
+
+      </div>
+    </section>
+
+  </main>
+</div>
+
+<div class="toast-stack" id="toast-stack"></div>
+
+<script src="/static/app.js"></script>
+</body>
+</html>
